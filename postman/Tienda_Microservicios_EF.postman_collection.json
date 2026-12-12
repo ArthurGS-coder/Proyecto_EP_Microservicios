@@ -1,0 +1,104 @@
+{
+    "item":  [
+                 {
+                     "name":  "1. GET Catalogo oficial",
+                     "request":  {
+                                     "method":  "GET",
+                                     "url":  "http://localhost:8080/api/catalog"
+                                 }
+                 },
+                 {
+                     "name":  "2. POST Crear pedido valido (Total 110.0)",
+                     "request":  {
+                                     "url":  "http://localhost:8080/api/orders",
+                                     "method":  "POST",
+                                     "body":  {
+                                                  "raw":  "{\"items\":[{\"productId\":1,\"quantity\":2},{\"productId\":2,\"quantity\":1}]}",
+                                                  "mode":  "raw"
+                                              },
+                                     "header":  [
+                                                    {
+                                                        "key":  "Content-Type",
+                                                        "value":  "application/json"
+                                                    }
+                                                ]
+                                 }
+                 },
+                 {
+                     "name":  "3. GET Consultar pedido (Estado PAGADO)",
+                     "request":  {
+                                     "method":  "GET",
+                                     "url":  "http://localhost:8080/api/orders/1"
+                                 }
+                 },
+                 {
+                     "name":  "4. GET Consultar pago por orderId",
+                     "request":  {
+                                     "method":  "GET",
+                                     "url":  "http://localhost:8080/api/payments/1"
+                                 }
+                 },
+                 {
+                     "name":  "5. POST Pedido vacio (400 Bad Request)",
+                     "request":  {
+                                     "url":  "http://localhost:8080/api/orders",
+                                     "method":  "POST",
+                                     "body":  {
+                                                  "raw":  "{\"items\":[]}",
+                                                  "mode":  "raw"
+                                              },
+                                     "header":  [
+                                                    {
+                                                        "key":  "Content-Type",
+                                                        "value":  "application/json"
+                                                    }
+                                                ]
+                                 }
+                 },
+                 {
+                     "name":  "6. POST Producto inexistente (400 Bad Request)",
+                     "request":  {
+                                     "url":  "http://localhost:8080/api/orders",
+                                     "method":  "POST",
+                                     "body":  {
+                                                  "raw":  "{\"items\":[{\"productId\":999,\"quantity\":1}]}",
+                                                  "mode":  "raw"
+                                              },
+                                     "header":  [
+                                                    {
+                                                        "key":  "Content-Type",
+                                                        "value":  "application/json"
+                                                    }
+                                                ]
+                                 }
+                 },
+                 {
+                     "name":  "7. GET Pedido inexistente (404 Not Found)",
+                     "request":  {
+                                     "method":  "GET",
+                                     "url":  "http://localhost:8080/api/orders/9999"
+                                 }
+                 },
+                 {
+                     "name":  "8. POST Pedido con pago rechazado (\u003e 1000 -\u003e CANCELADO)",
+                     "request":  {
+                                     "url":  "http://localhost:8080/api/orders",
+                                     "method":  "POST",
+                                     "body":  {
+                                                  "raw":  "{\"items\":[{\"productId\":2,\"quantity\":25}]}",
+                                                  "mode":  "raw"
+                                              },
+                                     "header":  [
+                                                    {
+                                                        "key":  "Content-Type",
+                                                        "value":  "application/json"
+                                                    }
+                                                ]
+                                 }
+                 }
+             ],
+    "info":  {
+                 "name":  "Tienda Microservicios EF - Equipo 1",
+                 "schema":  "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+             }
+}

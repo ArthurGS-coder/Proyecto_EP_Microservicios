@@ -1,146 +1,45 @@
-# Tienda virtual con microservicios (Gestión de pedidos y catálogo)
+# Tienda virtual con microservicios: gestion de catalogo, pedidos y pagos
 
-Proyecto integrador del curso Arquitectura de Microservicios (Universidad Autónoma del Perú, 2026-2). Separamos una tienda virtual en dos servicios hechos con Java y Spring Boot:
+Proyecto integrador del curso **Arquitectura de Microservicios** (Universidad Autonoma del Peru, 2026-2 - Equipo 1).
 
-- **order-service** (puerto 8081): crea y consulta pedidos.
-- **catalog-service** (puerto 8082): publica el catálogo de productos.
+## Arquitectura y servicios
 
-Cada servicio tiene su propia base de datos H2 y se comunican solo por REST. Para crear un pedido, el order-service consulta `GET /catalog` del catalog-service y comprueba que los productos existan.
+- **api-gateway (8080)**: punto de entrada unico (/api/catalog/**, /api/orders/**, /api/payments/**) y generacion/propagacion de X-Correlation-ID.
+- **order-service (8081 interno)**: gestion de pedidos (ordersdb), calculo con precios oficiales del catalogo, resiliencia con Resilience4j y consumidor de eventos de pago.
+- **catalog-service (8082 interno)**: catalogo oficial de productos (catalogdb).
+- **payment-service (8083 interno)**: registro de pagos (paymentsdb) y publicacion del evento PaymentProcessedEvent.
+- **rabbitmq (5672 / panel 15672)**: mensajeria asincrona (payments.exchange -> orders.payment-processed).
+- **Observabilidad (fluent-bit, loki, grafana en 3000)**: logs estructurados en JSON correlacionados por correlationId.
 
 ## Requisitos previos
 
-- JDK 17
-- Maven
 - Git
+- JDK 17
+- Docker Desktop con Docker Compose
 
-Para comprobar que están instalados:
+## Ejecucion reproducible
 
-```bash
-java -version
-mvn -version
-git --version
-```
+1. Clonar el repositorio y configurar variables de entorno:
 
-## Clonar el repositorio
+    git clone [https://github.com/ArthurGS-coder/Proyecto_EP_Microservicios.git](https://github.com/ArthurGS-coder/Proyecto_EP_Microservicios.git)
+    cd Proyecto_EP_Microservicios
+    copy .env.example .env
 
-```bash
-git clone https://github.com/ArthurGS-coder/Proyecto_EP_Microservicios.git
-cd Proyecto_EP_Microservicios
-```
+2. Empaquetar los cuatro modulos Java (en Windows con Maven Wrapper):
 
-La carpeta tiene un proyecto Maven por servicio: `order-service` y `catalog-service`.
+    cd api-gateway; .\mvnw.cmd clean package -DskipTests; cd ..
+    cd catalog-service; .\mvnw.cmd clean package -DskipTests; cd ..
+    cd order-service; .\mvnw.cmd clean package -DskipTests; cd ..
+    cd payment-service; .\mvnw.cmd clean package -DskipTests; cd ..
 
-## Compilar y ejecutar los servicios
+3. Levantar todo el ecosistema con Docker Compose:
 
-Hay que levantarlos en este orden, cada uno en su propia terminal, porque el order-service necesita que el catálogo esté arriba para validar los productos.
+    docker compose up --build -d
+    docker compose ps
 
-**1. Compilar ambos servicios** (una sola vez):
+## Ejecutar pruebas automatizadas (T-01 a T-10)
 
-```bash
-cd catalog-service
-mvn clean package
-cd ../order-service
-mvn clean package
-```
-
-**2. Iniciar primero el catalog-service (puerto 8082):**
-
-```bash
-cd catalog-service
-mvn spring-boot:run
-```
-
-Sus datos iniciales se cargan solos al arrancar.
-
-**3. Iniciar el order-service (puerto 8081)**, en otra terminal:
-
-```bash
-cd order-service
-mvn spring-boot:run
-```
-
-## Probar los endpoints
-
-Podemos probarlos con Postman o con curl. Los tres endpoints son:
-
-| Servicio | Método y ruta | Qué hace |
-| --- | --- | --- |
-| catalog-service | `GET http://localhost:8082/catalog` | Lista los productos del catálogo |
-| order-service | `POST http://localhost:8081/orders` | Crea un pedido |
-| order-service | `GET http://localhost:8081/orders/{id}` | Consulta un pedido por su id |
-
-**Listar el catálogo:**
-
-```bash
-curl http://localhost:8082/catalog
-```
-
-**Crear un pedido:**
-
-```bash
-curl -X POST http://localhost:8081/orders \
-  -H "Content-Type: application/json" \
-  -d '{"items":[{"productId":1,"quantity":2,"unitPrice":50.00},{"productId":2,"quantity":1,"unitPrice":30.00}]}'
-```
-
-Responde `201 Created` con el id, el estado y el total:
-
-```json
-{
-  "id": 1,
-  "status": "PENDIENTE",
-  "total": 130.0
-}
-```
-
-**Consultar el pedido creado:**
-
-```bash
-curl http://localhost:8081/orders/1
-```
-
-**Caso inválido (pedido sin productos):**
-
-```bash
-curl -X POST http://localhost:8081/orders \
-  -H "Content-Type: application/json" \
-  -d '{"items":[]}'
-```
-
-Responde `400 Bad Request`:
-
-```json
-{
-  "error": "El pedido debe tener al menos un producto"
-}
-```
-
-Si el catalog-service no está levantado, `POST /orders` responde `503`.
-
-> En Windows con CMD, las comillas del JSON de curl dan problemas. Ahí conviene usar Postman o guardar el JSON en un archivo y enviarlo con `-d @pedido.json`.
-
-## Ejecutar las pruebas automatizadas
-
-Dentro de la carpeta de cada servicio:
-
-```bash
-cd order-service
-mvn test
-```
-
-```bash
-cd catalog-service
-mvn test
-```
-
-Las pruebas del order-service simulan el catálogo con Mockito, así que no hace falta tener el catalog-service corriendo. Maven deja los reportes en `target/surefire-reports`.
-
-## Integración continua
-
-El pipeline está en `.github/workflows/ci.yml` y se ejecuta en GitHub Actions. Valida que ambos servicios compilen y empaqueten sin errores con `mvn clean package -DskipTests`. Las pruebas las ejecutamos en local con `mvn test`.
-
-## Integrantes
-
-- Arturo Alberto Garamendi Sanchez
-- Jose Luis Nicolas Estrada
-- Adrian Josue Lulo Chumbipuma
+    cd api-gateway; .\mvnw.cmd test; cd ..
+    cd catalog-service; .\mvnw.cmd test; cd ..
+    cd order-service; .\mvnw.cmd test; cd ..
+    cd payment-service; .\mvnw.cmd test; cd ..

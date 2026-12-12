@@ -1,22 +1,28 @@
 package com.example.catalog_service;
 
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-import java.util.Arrays;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
 @RestController
 @RequestMapping("/catalog")
 public class CatalogController {
+    private final CatalogService catalogService;
+
+    public CatalogController(CatalogService catalogService) {
+        this.catalogService = catalogService;
+    }
 
     @GetMapping
-    public List<Map<String, Object>> getCatalog() {
-        // Simulamos la respuesta de la base de datos para cumplir rápido con el GET /catalog
-        return Arrays.asList(
-            Map.of("id", 1, "name", "Producto A", "price", 30.00),
-            Map.of("id", 2, "name", "Producto B", "price", 50.00)
-        );
+    public List<Product> getAll() {
+        return catalogService.findAll();
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<?> getById(@PathVariable Long id) {
+        return catalogService.findById(id)
+                .<ResponseEntity<?>>map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.status(404).body(Map.of("error", "Producto no encontrado")));
     }
 }
