@@ -14,8 +14,9 @@ Cada microservicio posee su propia base de datos aislada (**Database per Service
 
 ## 2. Equipo y roles
 
-- **Arturo Alberto Garamendi Sánchez** — Diseño de arquitectura y Bounded Contexts, implementación de microservicios (`api-gateway`, `catalog-service`, `order-service`, `payment-service`), integración síncrona/asíncrona con RabbitMQ, patrones de resiliencia con Resilience4j, pipeline CI en GitHub Actions, stack de observabilidad (Fluent Bit + Loki + Grafana) y pruebas funcionales/negativas.
-- **José Luis** — Validación de reproducibilidad del entorno mediante Docker Compose siguiendo la documentación oficial, pruebas de integración de extremos a extremo, elaboración del informe técnico y sustentación funcional.
+* **Arturo Alberto Garamendi Sánchez** — Diseño de arquitectura y Bounded Contexts, implementación de microservicios (`api-gateway`, `catalog-service`, `order-service`, `payment-service`), integración síncrona/asíncrona con RabbitMQ, patrones de resiliencia con Resilience4j, pipeline CI en GitHub Actions, stack de observabilidad (Fluent Bit + Loki + Grafana) y pruebas funcionales/negativas.
+* **José Luis Nicolás Estrada** — Validación de reproducibilidad del entorno mediante Docker Compose siguiendo la documentación oficial, pruebas de integración de extremo a extremo, elaboración del informe técnico y sustentación funcional.
+* **Adrian Josue Lulo Chumbipuma** — Apoyo en el modelado inicial de diagramas arquitectónicos, revisión de casos de prueba, validación de documentación técnica y sustentación del proyecto.
 
 ---
 
